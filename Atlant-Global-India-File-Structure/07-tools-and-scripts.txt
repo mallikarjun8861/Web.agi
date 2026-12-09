@@ -1,0 +1,11 @@
+ATLANT GLOBAL INDIA - TOOLS AND SCRIPTS
+Scope path: E:\Atlant-Global-India-Website\Atlant-Global-India-Website\tools
+
+tools\
+scripts\
+  package.json
+  post-merge.sh
+  run-project.sh
+  src\
+    hello.ts
+  tsconfig.json

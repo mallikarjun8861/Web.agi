@@ -1,0 +1,878 @@
+ATLANT GLOBAL INDIA
+COMPLETE ARCHITECTURE AND SYSTEM DOCUMENTATION
+Combined Notepad file
+
+
+================================================================================
+README.md
+================================================================================
+
+# Atlant Global India - Architecture Documentation
+
+This folder documents the application as implemented in the repository. It distinguishes confirmed source behavior from unknown deployment details.
+
+## Documents
+
+1. [Project overview](01-project-overview.md)
+2. [Page inventory](02-page-inventory.md)
+3. [System architecture](03-system-architecture.md)
+4. [Database design](04-database-design.md)
+5. [RBAC and security](05-rbac-and-security.md)
+6. [API documentation](06-api-documentation.md)
+7. [System workflows](07-system-workflows.md)
+8. [Technical assessment](08-technical-assessment.md)
+9. [Deployment architecture](09-deployment-architecture.md)
+
+## Primary entry points
+
+- Website: [apps/website/src/main.tsx](../../apps/website/src/main.tsx)
+- Routing and shared shell: [apps/website/src/App.tsx](../../apps/website/src/App.tsx)
+- API startup: [apps/api/src/index.ts](../../apps/api/src/index.ts)
+- Express application: [apps/api/src/app.ts](../../apps/api/src/app.ts)
+- Route aggregator: [apps/api/src/routes/index.ts](../../apps/api/src/routes/index.ts)
+- Database schema: [packages/database/src/schema/index.ts](../../packages/database/src/schema/index.ts)
+
+
+================================================================================
+01-project-overview.md
+================================================================================
+
+# 01 - Project Overview
+
+## 1. Purpose
+
+Atlant Global India is a customer-facing logistics website with public marketing, quote, tracking, franchise, careers, office-directory, and private operational portals.
+
+## 2. Verified technology stack
+
+| Area | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, Vite 7, Wouter |
+| UI | Tailwind CSS 4, Lucide, React Icons, Radix-oriented components, Recharts |
+| Forms/state | React Hook Form, Zod, React state/effects |
+| Backend | Node.js 22, Express 5, TypeScript |
+| API validation | Zod |
+| Database | PostgreSQL |
+| Database access | Drizzle ORM, `pg` |
+| Authentication | HMAC-signed HTTP-only cookies, API bearer tokens, Node `scrypt` |
+| Logging | Pino/Pino HTTP |
+| Build | pnpm workspaces, esbuild API bundle, Vite website build |
+| Deployment | Render web service configuration; GitHub Pages static workflow |
+
+Evidence: [package.json](../../package.json), [apps/website/package.json](../../apps/website/package.json), [apps/api/package.json](../../apps/api/package.json), [pnpm-workspace.yaml](../../pnpm-workspace.yaml), [render.yaml](../../render.yaml).
+
+## 3. Workspace structure
+
+| Package | Responsibility |
+|---|---|
+| `apps/website` | Production React SPA |
+| `apps/api` | Express API and static website host |
+| `apps/mockup` | Separate mockup/preview application, not the production entry |
+| `packages/database` | PostgreSQL pool and Drizzle schema |
+| `packages/api-spec` | OpenAPI source and generated package configuration |
+| `packages/api-zod` | Generated Zod schemas |
+| `packages/api-client-react` | Generated React API client package |
+| `tools/scripts` | Workspace run and maintenance scripts |
+
+## 4. Runtime entry points
+
+- Browser entry: [main.tsx](../../apps/website/src/main.tsx:1)
+- Shared page shell and routes: [App.tsx](../../apps/website/src/App.tsx:687)
+- API entry: [index.ts](../../apps/api/src/index.ts:1)
+- Express middleware: [app.ts](../../apps/api/src/app.ts:1)
+- Route modules: [routes/index.ts](../../apps/api/src/routes/index.ts:1)
+
+## 5. Implemented modules
+
+1. Public company and service pages
+2. Quote submission
+3. Shipment tracking audit
+4. Franchise applications
+5. Newsletter subscription
+6. Careers and public job applications
+7. Office/branch directory
+8. Admin authentication and bootstrap
+9. Users, roles, departments, and routing
+10. CRM leads, scoring, assignments, follow-ups, and reports
+11. Careers HR workspace
+12. Maintenance, SEO, activity, notifications, error monitoring, and access tokens
+
+## 6. Current architectural style
+
+The main application is a modular monolith with a React SPA and a shared Express process. The backend is route-module oriented, but route files currently contain significant validation, persistence, and business logic. PostgreSQL is the production persistence target. Optional JSON stores support local mode and are not a peer production database.
+
+## 7. Implemented roles
+
+The implemented role model is not a simple four-tier Super Admin/Admin/Sub-Admin/User hierarchy:
+
+- **Super Admin**: single-`isSuperAdmin` account; unrestricted and session-only for super-admin controls.
+- **Administrator**: legacy `admin` role mapped to custom role permissions.
+- **Sales Manager / HR Manager / HR Executive / Employee / custom roles**: staff accounts with permission arrays.
+- **Public customer**: no authenticated account model in the existing portal.
+- **No distinct Sub-Admin role is implemented**. Sub-admin-like restrictions are represented by custom permission sets and the Employee role.
+
+## 8. Routes
+
+The Wouter router defines 13 explicit route entries, including 12 named page routes plus the not-found fallback. Count: 10 public routes, 3 private route aliases/views (including two careers aliases), and one fallback.
+
+
+================================================================================
+02-page-inventory.md
+================================================================================
+
+# 02 - Page and Route Inventory
+
+Routes are declared in [App.tsx](../../apps/website/src/App.tsx:690). Public and private route behavior is not permission-based at the Wouter level; private pages perform API session checks.
+
+## Public pages
+
+| Route | Source | Purpose | Key actions/APIs | Tables |
+|---|---|---|---|---|
+| `/` | [site-pages.tsx](../../apps/website/src/pages/site-pages.tsx) | Company overview and marketing | `/api/maintenance-status`, `/api/website/seo` | Maintenance settings/SEO |
+| `/services` | [site-pages.tsx](../../apps/website/src/pages/site-pages.tsx) | Service catalogue | Quote navigation | Services may be static/admin data |
+| `/quote` | [site-pages.tsx](../../apps/website/src/pages/site-pages.tsx) | Quote request | `POST /api/quotes` | `quote_requests`, routing/assignment history, notifications |
+| `/tracking` | [site-pages.tsx](../../apps/website/src/pages/site-pages.tsx) | Tracking lookup UI | `POST /api/tracking`; currently records the search/status, no live provider lookup | `tracking_searches` |
+| `/opportunities` | [site-pages.tsx](../../apps/website/src/pages/site-pages.tsx) | Career/franchise opportunity landing | Navigation only | None |
+| `/business` | [site-pages.tsx](../../apps/website/src/pages/site-pages.tsx) | Franchise application | `POST /api/franchise-applications` | `contact_leads`, follow-up/history/notification tables |
+| `/about` | [site-pages.tsx](../../apps/website/src/pages/site-pages.tsx) | Company, leadership, operations | `/api/maintenance-status`, `/api/website/seo` | Website settings |
+| `/resources` | [site-pages.tsx](../../apps/website/src/pages/site-pages.tsx) | FAQs/resources | Navigation/mail links | None |
+| `/careers` | [careers-page.tsx](../../apps/website/src/pages/careers-page.tsx) | Published jobs and application form | `GET /api/careers/jobs`, `POST /api/careers/applications` | `careers_jobs`, `career_applications` |
+| `/contact` | [site-pages.tsx](../../apps/website/src/pages/site-pages.tsx) | Contact and branch directory | `GET /api/offices` fallback to static directory | `offices` |
+
+## Private portals
+
+| Route | Source | Implemented views | Authentication |
+|---|---|---|---|
+| `/admin` | [admin-portal-page.tsx](../../apps/website/src/pages/admin-portal-page.tsx) | Dashboard, My Requests, All Leads, Follow-ups, Careers, Branch Directory, Reports, Activity, Notifications, Departments, Routing, Users, Roles, Profile, Password, Tokens, System, SEO | General admin session or Super Admin-scoped API token |
+| `/hr/careers` | [careers-admin-page.tsx](../../apps/website/src/pages/careers-admin-page.tsx) | Dashboard, applications/leads, careers/jobs, notifications, profile | Careers activation/login session or scoped bearer token |
+| `/admin/careers` | [careers-admin-page.tsx](../../apps/website/src/pages/careers-admin-page.tsx) | Alias of the HR workspace | Same HR authentication |
+
+The not-found fallback is [not-found.tsx](../../apps/website/src/pages/not-found.tsx).
+
+## Admin portal view inventory
+
+The stateful view list is declared at [admin-portal-page.tsx](../../apps/website/src/pages/admin-portal-page.tsx:232).
+
+| View | Permission gate | API group |
+|---|---|---|
+| Dashboard | `dashboard.view` or Super Admin | `/api/admin/dashboard`, notifications |
+| My Requests | `requests.assigned.view` | `/api/admin/leads` |
+| All Leads | Shipping/franchise-specific permissions | `/api/admin/leads`, history, notes, scoring |
+| Follow-ups | `followups.view/create/edit` | `/api/admin/follow-ups` |
+| Careers | `careers.view/applications.*` | `/api/admin/hr/careers`, `/api/admin/careers/summary` |
+| Branch Directory | `offices.view/create/edit/delete` | `/api/admin/offices`, `/api/offices` |
+| Reports | `reports.view` or `reports.assigned.view` | Dashboard/leads aggregations |
+| Activity | `audit.view` | `/api/admin/activity` |
+| Notifications | `notifications.view/read` | `/api/admin/notifications` |
+| Profile/password | Authenticated session | `/api/admin/auth/me/profile/password` |
+| Departments | Super Admin | `/api/admin/departments` |
+| Request Routing | Super Admin | `/api/admin/request-routing` |
+| Users | Super Admin | `/api/admin/users` |
+| Roles | Super Admin | `/api/admin/roles` |
+| Password reset administration | Super Admin | `/api/admin/password-resets` |
+| Access tokens | Super Admin | `/api/admin/access-tokens` |
+| System controls | Super Admin | maintenance and health/error APIs |
+| SEO management | Super Admin | `/api/admin/website/seo` |
+
+## HR portal view inventory
+
+HR views are defined in [careers-admin-page.tsx](../../apps/website/src/pages/careers-admin-page.tsx:38). The URL query parameter `?view=` is synchronized for `leads`, `careers`, `notifications`, and `profile`; `dashboard` is represented by removing the parameter.
+
+| View | Purpose | API |
+|---|---|---|
+| Dashboard | Vacancy/application statistics | `/api/admin/careers/dashboard` |
+| Leads/applications | Search, filter, status, assignment | `/api/admin/careers/applications*` |
+| Careers/jobs | Create/edit/publish/close/delete jobs | `/api/admin/careers/jobs*` |
+| Notifications | Read HR notifications | `/api/admin/notifications*` |
+| Profile | View account details | `/api/admin/careers/profile` |
+
+
+================================================================================
+03-system-architecture.md
+================================================================================
+
+# 03 - System Architecture
+
+## High-level architecture
+
+```mermaid
+flowchart LR
+  User[Public visitor / admin user] --> SPA[React + Vite SPA]
+  SPA -->|HTTPS /api| Express[Express API server]
+  Express --> Validation[Zod validation]
+  Validation --> Auth[Session / RBAC middleware]
+  Auth --> Logic[Route and library business logic]
+  Logic --> Drizzle[Drizzle ORM]
+  Drizzle --> PG[(PostgreSQL)]
+  Logic -->|LOCAL modes only| JSON[(JSON artifacts)]
+  Express --> Static[Built website dist/public]
+  Express --> SPA
+```
+
+## Component diagram
+
+```mermaid
+flowchart TB
+  subgraph Frontend
+    M[main.tsx]
+    A[App.tsx / Wouter]
+    P[Public pages]
+    AP[Admin portal]
+    HP[HR careers portal]
+  end
+  subgraph API
+    I[index.ts]
+    X[app.ts middleware]
+    R[routes/index.ts]
+    AR[admin.ts]
+    CR[careers.ts]
+    WR[website.ts]
+    SR[submissions.ts]
+    AUTH[admin-auth.ts]
+    RBAC[admin-rbac.ts]
+  end
+  subgraph Persistence
+    DB[database package]
+    SCHEMA[Drizzle schema]
+    LOCAL[optional JSON stores]
+  end
+  M --> A --> P
+  A --> AP
+  A --> HP
+  P --> X
+  AP --> X
+  HP --> X
+  I --> X --> R
+  R --> AR & CR & WR & SR
+  AR --> AUTH --> RBAC
+  AR --> DB
+  CR --> DB
+  SR --> DB
+  WR --> DB
+  DB --> SCHEMA
+  DB --> LOCAL
+```
+
+## Request lifecycle
+
+1. React performs an API request using relative `/api` URLs.
+2. Vite proxies `/api` to `API_URL` in development.
+3. Express applies logging, cookie parsing, CORS, security headers, body limits, and in-process rate limiting.
+4. Maintenance middleware can reject public/API traffic before route handling.
+5. Route modules validate requests with Zod and run session/permission middleware where applicable.
+6. Route logic performs business operations and Drizzle queries or optional local JSON access.
+7. Express returns JSON or serves the built SPA; Wouter renders the response.
+
+## Architectural assessment
+
+- Pattern: modular Express monolith plus React SPA.
+- Presentation: Wouter routes and React components.
+- Frontend state: local component state and browser requests; no global Redux state implementation was identified.
+- Business logic: partially extracted into `admin-auth`, `admin-rbac`, `lead-scoring`, `website-system`, and `admin-store`, but substantial logic remains in route/page modules.
+- Persistence: PostgreSQL/Drizzle primary; optional local JSON fallback.
+- External integrations: no live shipment-tracking provider or mail/SMS provider was identified. Google Maps and social links are outbound links.
+
+## Major implementation files
+
+| Layer | Files |
+|---|---|
+| Browser entry | [main.tsx](../../apps/website/src/main.tsx:1), [App.tsx](../../apps/website/src/App.tsx:1) |
+| Public pages | [site-pages.tsx](../../apps/website/src/pages/site-pages.tsx), [careers-page.tsx](../../apps/website/src/pages/careers-page.tsx) |
+| Private UI | [admin-portal-page.tsx](../../apps/website/src/pages/admin-portal-page.tsx), [careers-admin-page.tsx](../../apps/website/src/pages/careers-admin-page.tsx) |
+| Express | [app.ts](../../apps/api/src/app.ts:1), [routes/index.ts](../../apps/api/src/routes/index.ts:1) |
+| Auth/RBAC | [admin-auth.ts](../../apps/api/src/lib/admin-auth.ts:1), [admin-rbac.ts](../../apps/api/src/lib/admin-rbac.ts:1) |
+| Database | [schema/index.ts](../../packages/database/src/schema/index.ts:1), [index.ts](../../packages/database/src/index.ts:1) |
+
+
+================================================================================
+04-database-design.md
+================================================================================
+
+# 04 - Database Design
+
+## Database configuration
+
+PostgreSQL is used through `DATABASE_URL` or `POSTGRES_URL`. The schema is centralized in [schema/index.ts](../../packages/database/src/schema/index.ts:1), migrations are in [packages/database/migrations](../../packages/database/migrations), and the connection pool is configured in [packages/database/src/index.ts](../../packages/database/src/index.ts:1).
+
+## Core tables
+
+| Group | Tables |
+|---|---|
+| Identity/RBAC | `users`, `admin_roles`, `departments`, `admin_access_tokens`, `admin_careers_sessions`, `admin_careers_login_attempts`, `admin_password_resets` |
+| CRM | `contact_leads`, `quote_requests`, `lead_follow_ups`, `lead_interactions`, `lead_score_history`, `request_assignment_history`, `request_routing_rules` |
+| Careers | `careers_jobs`, `career_applications`, `career_application_status_history` |
+| Operations | `offices`, `services`, `admin_notifications`, `admin_settings`, `activity_logs` |
+| Public | `website_enquiries`, `newsletter_subscribers`, `tracking_searches` |
+| Monitoring | `website_error_logs` |
+
+The repository schema exports 26 tables. Local stores mirror subsets and are enabled by environment flags rather than represented by database collections.
+
+## Entity relationships
+
+```mermaid
+erDiagram
+  admin_roles ||--o{ users : admin_role_key
+  departments ||--o{ users : department_id
+  offices ||--o{ users : office_id
+  departments ||--o{ contact_leads : department_id
+  offices ||--o{ contact_leads : assigned_office_id
+  users ||--o{ contact_leads : assigned_user_id
+  departments ||--o{ quote_requests : department_id
+  offices ||--o{ quote_requests : assigned_office_id
+  users ||--o{ quote_requests : assigned_user_id
+  careers_jobs ||--o{ career_applications : job_id
+  departments ||--o{ career_applications : department_id
+  offices ||--o{ career_applications : assigned_office_id
+  users ||--o{ career_applications : assigned_user_id
+  career_applications ||--o{ career_application_status_history : application_id
+  users ||--o{ admin_notifications : user_id
+  users ||--o{ admin_careers_sessions : user_id
+  users ||--o{ admin_access_tokens : user_id
+  users ||--o{ activity_logs : user_id
+  users ||--o{ lead_follow_ups : assigned_user_id
+  departments ||--o{ request_routing_rules : department_id
+  offices ||--o{ request_routing_rules : office_id
+  users ||--o{ request_routing_rules : designated_user_id
+
+  users {
+    uuid id PK
+    text name
+    text email UK
+    text password_hash
+    enum role
+    text status
+    text admin_role_key FK
+    boolean is_super_admin
+  }
+  contact_leads {
+    serial id PK
+    text name
+    text email
+    text phone
+    text crm_status
+    integer lead_score
+    uuid assigned_user_id FK
+  }
+  quote_requests {
+    serial id PK
+    text customer_name
+    text reference_number UK
+    uuid idempotency_key UK
+    uuid assigned_user_id FK
+  }
+  careers_jobs {
+    uuid id PK
+    text title
+    boolean published
+    boolean filled
+  }
+  career_applications {
+    uuid id PK
+    uuid job_id FK
+    bytea resume_data
+    text status
+    text reference_number UK
+  }
+```
+
+## Important constraints and indexes
+
+- Unique lower-case department names.
+- Unique employee IDs and email addresses.
+- Partial unique index ensures at most one database row where `is_super_admin = true`.
+- Unique quote reference/idempotency and career application reference/idempotency values.
+- Indexed CRM status, score, creation date, assigned user, and career status.
+- Routing tables constrain request type, assignment mode, and strategy values.
+- Cascades exist for careers sessions/tokens and application history; some user references use `set null`.
+- Public business entities use serial IDs while admin/HR entities use UUID IDs.
+
+## Design observations
+
+Confirmed observations:
+
+- Lead history tables use polymorphic `lead_type` + text `lead_id`, rather than foreign keys to lead tables.
+- Career application resume bytes are stored in PostgreSQL `bytea`, avoiding object-storage configuration but increasing database/storage costs.
+- The schema mixes normalized foreign keys with `department` text on users.
+- Local JSON stores duplicate or approximate database structures and can diverge from schema behavior.
+
+
+================================================================================
+05-rbac-and-security.md
+================================================================================
+
+# 05 - RBAC and Security
+
+## Roles
+
+There is no implemented `sub_admin` enum or role key. The effective hierarchy is:
+
+```mermaid
+flowchart TB
+  SA[Super Admin - wildcard permission]
+  ADM[Administrator]
+  SM[Sales Manager]
+  HRM[HR Manager]
+  HRE[HR Executive]
+  EMP[Employee]
+  CUSTOM[Custom role]
+  SA --> ADM
+  SA --> SM
+  SA --> HRM
+  SA --> HRE
+  SA --> EMP
+  SA --> CUSTOM
+```
+
+The role definitions are in [admin-rbac.ts](../../apps/api/src/lib/admin-rbac.ts:1). The database stores custom role permissions in `admin_roles.permissions`; users link to an `adminRoleKey`.
+
+## General admin authentication
+
+1. Initial setup verifies a private bootstrap token and creates an active Super Admin, subject to setup status.
+2. Login accepts email or identifier and password.
+3. Passwords use Node `scrypt`.
+4. A signed eight-hour session cookie is issued; it is `HttpOnly`, `SameSite=Strict`, and `Secure` in production.
+5. Session resolution verifies session version, active status, role, and password-change requirements.
+6. Password changes increment session version and invalidate existing sessions/tokens as appropriate.
+
+Implementation: [admin-auth.ts](../../apps/api/src/lib/admin-auth.ts:984).
+
+## HR authentication
+
+HR users may activate with a one-time access code, then log in through `/api/admin/careers/login`. Careers sessions are persisted, HMAC/signed or token based according to implementation, and expire. The portal limits careers-login attempts and lockout duration. It revokes careers sessions on exit/reload handling.
+
+## Permission enforcement
+
+Protected API routes use `requireAdminSession`, `requireSuperAdminRole`, and `requirePermission`; access-token resolution applies role and stored permissions. Key confirmed routes include:
+
+| Group | Enforcement |
+|---|---|
+| Users/departments/routing/roles/system/SEO | Super Admin session only |
+| Shipping/franchise/contact/quotations | Domain permissions |
+| Assigned requests | `requests.assigned.view/edit` |
+| Offices | `offices.view/create/edit/delete` |
+| Careers jobs/applications | `careers.*` and `applications.*` |
+| Follow-ups/scoring/reports | Dedicated permissions |
+| Notifications/activity | `notifications.*` / `audit.view` |
+
+## Permission matrix
+
+| Capability | Super Admin | Administrator | Sales Manager | HR Manager | HR Executive | Employee |
+|---|---|---|---|---|---|---|
+| Dashboard | Yes | Yes | Yes | No | No | No |
+| Leads/CRM | Yes | Yes | Yes | No | No | Assigned-only |
+| Franchise/quotes/shipping | Yes | Yes | Yes | No | No | Assigned-only |
+| Follow-ups | Yes | Yes | Yes | No | No | Yes |
+| Careers/jobs | Yes | Yes | No | Yes | Yes | Assigned applications |
+| Applications | Yes | Yes | No | Full | View/edit/shortlist/reject | Assigned view |
+| Reports | Yes | Yes | Yes | No | No | Assigned |
+| Offices | Yes | Yes | View | No | No | No |
+| Users/roles/routing/system | Yes | No | No | No | No | No |
+
+## Security controls
+
+Confirmed controls:
+
+- Zod validation on public and admin mutations.
+- `scrypt` password hashing.
+- Signed session cookies and bearer tokens.
+- Session version invalidation.
+- Permission middleware on protected routes.
+- CSRF-resistant `SameSite=Strict` cookies.
+- CORS allowlist from configuration.
+- Security headers, 1 MB JSON limit, and in-process rate limiting.
+- Resume MIME/extension/signature and size checks.
+- Public and admin API 404/error handling.
+
+## Confirmed risks and gaps
+
+| Priority | Finding | Reason |
+|---|---|---|
+| Critical | Secret setup/token values must remain outside source | Bootstrap/session tokens are security roots |
+| High | In-process rate limits and lockouts are instance-local | Horizontal instances do not share limits |
+| High | Local JSON storage may contain personal and resume data | It is not an encrypted database or backup system |
+| Medium | CORS credential behavior is sensitive to configuration | Explicit trusted origins are required |
+| Medium | No CSRF token beyond cookie policy was identified | SameSite mitigates but does not replace robust CSRF review |
+| Medium | API contract is incomplete | OpenAPI currently does not describe most implemented routes |
+| Medium | Resume signature checks are not malware scanning | Upload content may remain untrusted |
+
+
+================================================================================
+06-api-documentation.md
+================================================================================
+
+# 06 - API Documentation
+
+All implemented routes are beneath `/api`. Source route aggregators are [routes/index.ts](../../apps/api/src/routes/index.ts:1), [routes/admin.ts](../../apps/api/src/routes/admin.ts:351), [routes/careers.ts](../../apps/api/src/routes/careers.ts:273), [routes/submissions.ts](../../apps/api/src/routes/submissions.ts:311), and [routes/website.ts](../../apps/api/src/routes/website.ts:1).
+
+## Health and website
+
+| Method | Route | Auth | Purpose |
+|---|---|---|---|
+| GET | `/api/health`, `/api/healthz` | Public | Service health |
+| GET | `/api/db-health` | Public | Database connectivity |
+| GET | `/api/maintenance-status` | Public | Current maintenance state |
+| GET | `/api/website/seo?page=...` | Public | Public page SEO metadata |
+| POST | `/api/telemetry/errors` | Public | Sanitized frontend error telemetry |
+
+## Public submissions
+
+| Method | Route | Auth | Entity |
+|---|---|---|---|
+| POST | `/api/franchise-applications` | Public | `contact_leads` |
+| POST | `/api/quotes` | Public | `quote_requests` |
+| POST | `/api/newsletter` | Public | `newsletter_subscribers` |
+| POST | `/api/tracking` | Public | `tracking_searches` |
+| GET | `/api/offices` | Public | `offices` |
+
+## Public careers
+
+| Method | Route | Auth | Entity |
+|---|---|---|---|
+| GET | `/api/careers/jobs` | Public | `careers_jobs` |
+| POST | `/api/careers/applications` | Public; resume upload | `career_applications` |
+
+## General admin authentication
+
+| Method | Route | Auth | Purpose |
+|---|---|---|---|
+| POST | `/api/admin/auth/bootstrap` | Bootstrap token | Create initial Super Admin |
+| GET | `/api/admin/auth/bootstrap-status` | Public | Setup status |
+| POST | `/api/admin/auth/login` | Public | Create admin session |
+| POST | `/api/admin/auth/logout` | Session | Revoke session |
+| GET | `/api/admin/auth/me` | Session | Current identity |
+| PATCH | `/api/admin/auth/profile` | Session | Update profile |
+| POST | `/api/admin/auth/password` | Session | Change password |
+| POST | `/api/admin/auth/claim-super-admin` | Authenticated user + bootstrap token | Claim Super Admin |
+
+## Super Admin APIs
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET/POST/PATCH/DELETE | `/api/admin/roles` and `/api/admin/roles/:key` | Custom role management |
+| GET/POST/PATCH/DELETE | `/api/admin/departments` and `/api/admin/departments/:id` | Department management |
+| GET/PUT | `/api/admin/request-routing` and `/api/admin/request-routing/:type` | Request routing configuration |
+| GET/POST/PATCH/DELETE | `/api/admin/users` and `/api/admin/users/:id` | Staff/user administration |
+| GET/POST | `/api/admin/password-resets` | Password reset issuance |
+| GET/POST/PATCH/DELETE | `/api/admin/access-tokens*` | API bearer-token lifecycle |
+| GET/PUT | `/api/admin/system/maintenance` | Maintenance mode |
+| GET/PUT | `/api/admin/website/seo` | Public SEO metadata |
+| GET | `/api/admin/system/health` | System health |
+| GET/POST | `/api/admin/system/errors*` | Error review/resolution |
+
+## CRM and operations
+
+| Method | Route | Required permission |
+|---|---|---|
+| GET | `/api/admin/dashboard` | `dashboard.view` or Super Admin |
+| GET/PATCH | `/api/admin/leads*` | Shipping/franchise/contact and assignment permissions |
+| GET/POST/PATCH | `/api/admin/follow-ups*` | `followups.*` |
+| GET/PUT | `/api/admin/settings/scoring*` | `lead_scoring.view/manage` |
+| GET/POST/PATCH | `/api/admin/offices*` | `offices.*` |
+| GET/PATCH/POST | `/api/admin/notifications*` | `notifications.*` |
+| GET | `/api/admin/activity` | `audit.view` |
+| GET | `/api/admin/assignees` | Authenticated |
+
+## HR careers
+
+| Method | Route | Purpose |
+|---|---|---|
+| POST | `/api/admin/careers/verify` | Activation/login verification |
+| POST | `/api/admin/careers/login` | HR sign-in |
+| DELETE | `/api/admin/careers/verify` | Sign out |
+| GET | `/api/admin/careers/profile` | HR identity |
+| GET | `/api/admin/careers/dashboard` | HR statistics |
+| GET/POST/PATCH/DELETE | `/api/admin/careers/jobs*` | Vacancy lifecycle |
+| GET/PATCH | `/api/admin/careers/applications*` | Application lifecycle |
+| GET | `/api/admin/careers/applications/:id/resume` | Protected resume download |
+| GET | `/api/admin/careers/applications/:id/history` | Status history |
+
+## Frontend mapping
+
+| Frontend module | API endpoints | Database |
+|---|---|---|
+| Public quote page | `POST /api/quotes` | `quote_requests`, routing/history |
+| Franchise page | `POST /api/franchise-applications` | `contact_leads` |
+| Tracking page | `POST /api/tracking` | `tracking_searches` |
+| Careers page | `GET /api/careers/jobs`, `POST /api/careers/applications` | careers tables |
+| Contact page | `GET /api/offices` | `offices` |
+| Admin portal | `/api/admin/*` | Identity, CRM, careers, website, operations |
+| HR portal | `/api/admin/careers/*`, `/api/admin/notifications*` | Careers, identity, notifications |
+
+## Contract limitation
+
+The current [OpenAPI file](../../packages/api-spec/openapi.yaml) documents only a health response and is not a complete API contract for the implemented routes. Zod route schemas and source route handlers are the authoritative implemented contract.
+
+
+================================================================================
+07-system-workflows.md
+================================================================================
+
+# 07 - System Workflows
+
+## Public quote submission
+
+```mermaid
+sequenceDiagram
+  participant V as Visitor
+  participant FE as Website
+  participant API as Express
+  participant DB as PostgreSQL
+
+  V->>FE: Submit quote form
+  FE->>API: POST /api/quotes + optional Idempotency-Key
+  API->>API: Zod validate and lead-score
+  API->>DB: Insert quote request
+  API->>DB: Create routing/notification/history records
+  API-->>FE: Reference number or existing result
+  FE-->>V: Success or validation/error message
+```
+
+Success/failure: validated data creates `quote_requests` and is marked with CRM status/score; invalid requests return 400 and persistence failures return 500.
+
+## Franchise application
+
+Visitor submits the `/business` form. The API validates fields, builds a lead, scores it, and stores it as a `contact_lead` with `serviceInterest = Franchise Application`. The operator later sees it in CRM according to lead permissions.
+
+## Tracking search
+
+Visitor submits `/tracking` and the API validates and inserts a `tracking_searches` audit record. The API returns the submitted/default status; it does not call an external courier-tracking provider.
+
+## Careers application
+
+```mermaid
+flowchart LR
+  C[Candidate] --> P[/careers]
+  P --> J[GET published jobs]
+  J --> F[Submit application and resume]
+  F --> V[Zod + upload validation]
+  V -->|valid| DB[(career app and bytea resume)]
+  V -->|invalid| E[400 validation response]
+  DB --> H[HR dashboard/application list]
+  H --> S[Status/assignment update]
+  S --> SH[Status history]
+```
+
+The maximum 5 MB resume limit, supported file type, and signature checks are enforced in the careers route.
+
+## General admin sign-in
+
+```mermaid
+sequenceDiagram
+  participant U as Admin
+  participant FE as /admin
+  participant API as Express
+  participant DB as PostgreSQL
+
+  U->>FE: Enter credentials
+  FE->>API: POST /api/admin/auth/login
+  API->>DB: Resolve active user and role
+  API->>API: Verify scrypt password
+  API-->>FE: HttpOnly signed session cookie
+  FE->>API: GET /api/admin/auth/me
+  API-->>FE: Identity and permissions
+```
+
+If bootstrap is required, the UI offers initial setup using the private bootstrap token.
+
+## HR activation and sign-in
+
+The Super Admin creates or resets an HR account and issues an activation code. The HR user enters the code and account details, then signs in via the careers-specific session. Login attempts are limited and persistent lockout state is stored in `admin_careers_login_attempts`.
+
+## Lead assignment workflow
+
+Super Admin or permitted CRM users configure routing rules for quote, franchise, and job-application request types. A new submission is assigned manually or automatically according to department, office, eligible users, strategy, and designated employee. Assignment changes are written to `request_assignment_history`.
+
+## User management workflow
+
+1. Super Admin opens Users and creates or updates an account.
+2. API validates role, role key, department, office, employee ID, and status.
+3. Super Admin may disable/delete and reset passwords.
+4. Password reset increments session version, forces password change, and records a reset audit row.
+5. The affected session becomes invalid.
+
+## Role and permission workflow
+
+Super Admin creates or updates custom roles and permission arrays. Users reference the role key. API route guards authorize each operation independently; the UI also hides unauthorized views.
+
+
+================================================================================
+08-technical-assessment.md
+================================================================================
+
+# 08 - Technical Assessment
+
+## Existing functional modules
+
+- Public pages and route shell
+- Quote/franchise/newsletter/tracking submissions
+- Published jobs and resume applications
+- Admin/HR sign-in and scoped bearer access
+- User, role, department, routing, office, and system administration
+- CRM leads, assignments, follow-ups, history, and scoring
+- HR dashboard, job management, application status, and resume download
+- Maintenance, SEO, notifications, activity, and error monitoring
+
+## Partially implemented or incomplete areas
+
+| Area | Status | Evidence/limitation |
+|---|---|---|
+| Tracking | Partial | The API records searches but has no live shipment-provider integration |
+| Contact submission | Partial/unclear | Public contact UI primarily uses office/contact links; no dedicated contact-lead submission route was identified |
+| Services | Static/managed ambiguity | Service pages exist; no complete public CRUD service workflow was verified |
+| Newsletter | Backend exists | No newsletter send/campaign/provider integration was identified |
+| OpenAPI | Incomplete | [openapi.yaml](../../packages/api-spec/openapi.yaml) is not complete |
+| Automated tests | Not found | No test/spec files were found during source inspection |
+| External email/SMS | Missing | No mail/SMS integration was identified |
+| Sub-Admin role | Not implemented | Permission subsets and Employee role provide limited access instead |
+
+## Security findings
+
+| Priority | Affected files | Confirmed issue or risk | Recommendation |
+|---|---|---|---|
+| Critical | [admin-auth.ts](../../apps/api/src/lib/admin-auth.ts:984) | Bootstrap/session secrets are single security roots | Use a secret manager and enforce strong rotation; never commit real values |
+| High | [app.ts](../../apps/api/src/app.ts:1) | In-process rate limiting and lockouts are not distributed | Use Redis or a shared rate-limit store |
+| High | [admin-store.ts](../../apps/api/src/lib/admin-store.ts:1) | Local JSON may store personal data/resumes | Prohibit local stores in production or encrypt and securely back them up |
+| Medium | [app.ts](../../apps/api/src/app.ts:1) | CORS behavior depends on explicit/trusted configuration | Make an explicit production allowlist mandatory |
+| Medium | [careers.ts](../../apps/api/src/routes/careers.ts:504) | Resume validation is not malware scanning | Add object-storage antivirus or asynchronous scanning |
+| Medium | [openapi.yaml](../../packages/api-spec/openapi.yaml) | API specification is incomplete | Generate/update a route-complete OpenAPI contract |
+| Medium | [schema/index.ts](../../packages/database/src/schema/index.ts:1) | Polymorphic lead/history references lack foreign keys | Prefer typed foreign keys or a normalized activity entity |
+
+## Architectural findings
+
+| Priority | Area | Finding | Recommendation |
+|---|---|---|---|
+| High | Route files | `admin.ts` combines many domains and persistence operations | Split into domain services/controllers while preserving routes |
+| High | Page modules | `admin-portal-page.tsx` is very large and [careers-admin-page.tsx](../../apps/website/src/pages/careers-admin-page.tsx) is substantial | Split navigation, data hooks, and domain panels |
+| Medium | API state | No formal repository/service layer was found | Introduce repositories/services for database operations |
+| Medium | Client state | Component-local state and direct `fetch` calls are widespread | Centralize typed API clients and shared auth/error handling |
+| Medium | Persistence | Local and PostgreSQL branches coexist | Make PostgreSQL mandatory for production and isolate local adapters |
+| Medium | Tests | No automated test suite was verified | Add route/auth/RBAC, validation, and workflow tests |
+
+## Database findings
+
+Confirmed issues:
+
+- Mixed serial and UUID primary keys are not inherently wrong but add integration complexity.
+- Polymorphic lead IDs are weakly typed and not enforced by foreign keys.
+- `career_applications.resume_data` stores potentially large resumes directly in PostgreSQL.
+- `users.department` duplicates `departmentId` and can drift.
+- Local JSON stores duplicate persistence behavior and cannot provide relational guarantees.
+
+Potential risks:
+
+- Migration numbering jumps (001-009, 011) and 010 may be absent; migration chain completeness should be verified against the target database.
+- Production backup, retention, PII deletion, and resume lifecycle policies are unknown.
+- Database constraints for many status strings are not centralized enums and are only route/schema checked.
+
+## Performance and scalability
+
+- Express JSON and static SPA processes can scale as a monolith on one or multiple instances.
+- In-process rate limiting breaks down across instances.
+- Direct database resume reads/writes may enlarge result sets and transaction/storage cost.
+- Large lead/history tables need pagination and indexes; some admin endpoints may aggregate broad datasets.
+- No CDN, cache, queue, or external object store is confirmed.
+
+## Maintainability
+
+Positive:
+
+- Shared TypeScript monorepo and package boundaries.
+- Central route aggregation and database schema.
+- Zod validation in API routes.
+- Permission names and role definitions are centralized.
+
+Negative:
+
+- Large route/page files.
+- Dual local/database persistence branches.
+- Incomplete generated API contract.
+- Limited verified tests and CI checks.
+
+## Required improvements
+
+1. Complete server-side permission tests for every protected route.
+2. Add integration tests for public submissions, careers, admin login, role changes, and assigned data isolation.
+3. Generate a complete OpenAPI contract and typed clients.
+4. Split route handlers into services/repositories.
+5. Move resumes to object storage if production volume increases.
+6. Add shared Redis-backed limits and lockout state.
+7. Define PII and resume retention/deletion workflows.
+8. Separate GitHub Pages static deployment from the API deployment or add a documented static/API split.
+9. Add CI typecheck/build/test and migration verification.
+
+
+================================================================================
+09-deployment-architecture.md
+================================================================================
+
+# 09 - Deployment Architecture
+
+## Render web deployment
+
+[render.yaml](../../render.yaml:1) defines a Node 22 free web service named `agi-web` in Singapore:
+
+- Branch: `main`
+- Build: install pnpm dependencies; build website and API
+- Start: API server
+- Health: `/api/healthz`
+- External configuration: database URL and session/bootstrap secrets
+
+The actual API listens on `PORT` and serves `apps/website/dist/public` as static content. Express supplies the SPA fallback for unknown non-API routes.
+
+```mermaid
+flowchart TB
+  DEV[Developer] -->|push main| GIT[Git repository]
+  GIT --> RENDER[Render web service]
+  RENDER --> BUILD[Build website + API]
+  BUILD --> EXPRESS[Express API server]
+  EXPRESS --> STATIC[Built React SPA]
+  EXPRESS --> PG[(PostgreSQL: external)]
+```
+
+## GitHub Pages deployment
+
+[pages.yml](../../.github/workflows/pages.yml:1) builds only `apps/website` with base path `/Web.agi/`, copies `index.html` to `404.html`, and uploads it to GitHub Pages.
+
+This is a static-only deployment. It does not provide `/api`, PostgreSQL, authentication, maintenance enforcement, or server-side submissions. GitHub Pages cannot be assumed to provide the API-backed features unless they are configured against a separate API endpoint, which is not implemented in this repository.
+
+```mermaid
+flowchart LR
+  GH[GitHub Pages workflow] --> BUILD[Build SPA only]
+  BUILD --> PAGES[Static SPA]
+  PAGES -->|Relative /api| UNKNOWN[No API at GitHub Pages]
+```
+
+## Development deployment
+
+- Vite runs on `PORT` (default 19167).
+- Vite proxies `/api` to `API_URL` (default `http://localhost:3001`).
+- API startup requires `PORT`.
+- The API loads root `.env` through `dotenv/config` in the entry process.
+
+## Required environment categories
+
+The repository example lists values for server port, environment, CORS, database, bootstrap/session secret, local storage, trust proxy, and optional SMTP values.
+
+Only the application-verified variables used for core operation should be relied on:
+
+| Category | Verified uses |
+|---|---|
+| Server | `PORT`, `NODE_ENV`, `TRUST_PROXY` |
+| CORS | `CORS_ORIGIN` |
+| Database | `DATABASE_URL`, `POSTGRES_URL` |
+| Authentication | `CAREERS_ADMIN_TOKEN`, `ADMIN_SESSION_SECRET` |
+| Local storage | `ADMIN_STORAGE`, `CAREERS_STORAGE` |
+
+Do not commit or document actual values. `JWT_SECRET`, `API_SECRET`, and SMTP settings appear in `.env.example` but were not confirmed as consumed by source code.
+
+## Deployment requirements
+
+- Run PostgreSQL migrations before application startup.
+- Set explicit production CORS origins.
+- Set strong session/bootstrap secrets.
+- Keep `TRUST_PROXY=true` only behind a trusted proxy.
+- Use PostgreSQL storage for production.
+- Configure health and database health monitoring.
+- Configure backup and retention for PostgreSQL, plus PII/resume deletion procedures.
+- Build website and API from the same repository revision.
+- Ensure static assets and API origin are served consistently.

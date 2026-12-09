@@ -1,0 +1,24 @@
+ATLANT GLOBAL INDIA - DATABASE
+Scope path: E:\Atlant-Global-India-Website\Atlant-Global-India-Website\packages\database
+
+database\
+drizzle.config.ts
+migrations\
+  001_initial_schema.sql
+  002_add_services_activity_logs.sql
+  003_add_careers.sql
+  004_admin_crm.sql
+  005_admin_rbac.sql
+  006_admin_security_controls.sql
+  007_website_maintenance_monitoring.sql
+  008_franchise_applications.sql
+  009_submission_references_and_careers_history.sql
+  011_careers_hr_auth_sessions.sql
+  012_careers_account_activation.sql
+  013_departments_and_request_routing.sql
+package.json
+src\
+  index.ts
+  schema\
+    index.ts
+tsconfig.json

@@ -1,0 +1,70 @@
+.admin-portal-header-bar {
+  display: flex;
+  min-height: 62px;
+  flex: 0 0 62px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  padding: 0 clamp(14px, 2.4vw, 36px);
+  background: #0b0f17;
+  color: #fff;
+  font-family: var(--app-font-sans, var(--font-body, inherit));
+}
+
+.admin-portal-header-back,
+.admin-portal-header-name {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-portal-header-back {
+  color: #cbd5e1;
+  font-weight: 600;
+  transition: color 160ms ease;
+}
+
+.admin-portal-header-back:hover {
+  color: #fff;
+}
+
+.admin-portal-header-back:focus-visible {
+  outline: 2px solid #f1b6c0;
+  outline-offset: 4px;
+}
+
+.admin-portal-header-name {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.admin-portal-header-name svg {
+  flex: 0 0 auto;
+  color: #f1b6c0;
+}
+
+@media (max-width: 640px) {
+  .admin-portal-header-bar {
+    min-height: 55px;
+    flex-basis: 55px;
+    padding-inline: 14px;
+  }
+
+  .admin-portal-header-back,
+  .admin-portal-header-name {
+    gap: 7px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-portal-header-back {
+    transition: none;
+  }
+}

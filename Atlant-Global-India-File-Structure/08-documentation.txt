@@ -1,0 +1,17 @@
+ATLANT GLOBAL INDIA - DOCUMENTATION
+Scope path: E:\Atlant-Global-India-Website\Atlant-Global-India-Website\docs
+
+docs\
+architecture\
+ARCHITECTURE.md
+  01-project-overview.md
+  02-page-inventory.md
+  03-system-architecture.md
+  04-database-design.md
+  05-rbac-and-security.md
+  06-api-documentation.md
+  07-system-workflows.md
+  08-technical-assessment.md
+  09-deployment-architecture.md
+  README.md
+index.html

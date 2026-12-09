@@ -1,0 +1,209 @@
+.admin-login-card.admin-portal-login-card,
+.careers-admin-login.admin-portal-login-card,
+.super-admin-login-card.admin-portal-login-card {
+  display: flex;
+  width: min(calc(100vw - 32px), 520px);
+  min-height: 700px;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 14px;
+  margin: auto;
+  border: 1px solid #e1e6ee;
+  border-radius: 18px;
+  padding: 34px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(24, 34, 54, 0.1);
+}
+
+.admin-portal-login-card > img,
+.admin-portal-login-card .super-admin-login-home img {
+  display: block;
+  width: min(250px, 100%);
+  height: 64px;
+  max-height: 64px;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.admin-portal-login-card .admin-portal-login-role {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  box-sizing: border-box;
+  border: 1px solid rgba(135, 3, 18, 0.16);
+  border-radius: 999px;
+  margin: 0;
+  padding: 5px 10px;
+  background: #fff7f7;
+  color: var(--brand-crimson);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.admin-login-card.admin-portal-login-card h1,
+.careers-admin-login.admin-portal-login-card h1,
+.super-admin-login-card.admin-portal-login-card h1 {
+  margin: 0;
+  color: var(--color-text-heading);
+  font-size: 26px;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.admin-login-card.admin-portal-login-card > p,
+.careers-admin-login.admin-portal-login-card > p,
+.super-admin-login-card.admin-portal-login-card > p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.admin-login-card.admin-portal-login-card label,
+.careers-admin-login.admin-portal-login-card label,
+.super-admin-login-card.admin-portal-login-card label {
+  display: grid;
+  gap: 7px;
+  color: var(--color-text-heading);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-portal-login-card input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  border: 1px solid #dfe4ec;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--color-text-heading);
+  font: inherit;
+  font-size: 13px;
+}
+
+.admin-login-card.admin-portal-login-card input:not([type="checkbox"]),
+.careers-admin-login.admin-portal-login-card input:not([type="checkbox"]),
+.super-admin-login-card.admin-portal-login-card input:not([type="checkbox"]) {
+  min-height: 46px;
+}
+
+.admin-portal-login-card input:not([type="checkbox"]):focus {
+  border-color: #b04a55;
+  outline: 3px solid rgba(135, 3, 18, 0.1);
+}
+
+.admin-portal-login-card .admin-login-captcha {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-portal-login-card .admin-login-captcha label {
+  color: var(--color-text-heading);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-portal-login-card .admin-login-captcha-prompt {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #e1e6ee;
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: #f7f8fb;
+  color: #333d50;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.admin-portal-login-card .admin-login-captcha-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-portal-login-card .admin-login-captcha-refresh {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #dfe4ec;
+  border-radius: 8px;
+  padding: 0 11px;
+  background: #fff;
+  color: #424d61;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-portal-login-card .admin-login-captcha-refresh:hover:not(:disabled) {
+  background: #f7f8fb;
+}
+
+.admin-portal-login-card .admin-login-captcha-refresh:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.admin-portal-login-card .admin-login-captcha-controls input {
+  min-width: 0;
+}
+
+.admin-portal-login-card .admin-login-captcha-error {
+  margin: 0;
+  color: #a52e3b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.careers-admin-login.admin-portal-login-card form,
+.super-admin-login-card.admin-portal-login-card form {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.admin-portal-login-card .btn-primary,
+.admin-portal-login-card .admin-primary-button,
+.admin-portal-login-card .super-admin-login-submit {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.admin-portal-login-card .careers-admin-login-link,
+.admin-portal-login-card .super-admin-login-back {
+  align-self: center;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .admin-login-card.admin-portal-login-card,
+  .careers-admin-login.admin-portal-login-card,
+  .super-admin-login-card.admin-portal-login-card {
+    min-height: 700px;
+    border-radius: 16px;
+    padding: 26px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-portal-login-card input,
+  .admin-portal-login-card button {
+    transition: none;
+  }
+}

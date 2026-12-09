@@ -1,0 +1,28 @@
+ATLANT GLOBAL INDIA - ROOT AND CONFIGURATION STRUCTURE
+Scope path: E:\Atlant-Global-India-Website\Atlant-Global-India-Website
+
+Atlant-Global-India-Website\
+  .agents\
+  .conversation\
+  .env
+  .env.example
+  .github\
+  .gitignore
+  .npmrc
+  apps\
+  artifacts\
+  Atlant-Global-India-Architecture-Documentation.txt
+  DATABASE_SETUP.md
+  docs\
+  package.json
+  packages\
+  pnpm-lock.yaml
+  pnpm-workspace.yaml
+  PROJECT_STRUCTURE.md
+  render.yaml
+  run-project.bat
+  tatus
+  ting
+  tools\
+  tsconfig.base.json
+  tsconfig.json

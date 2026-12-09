@@ -1,0 +1,20 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Atlant Global India website",
+			"type": "shell",
+			"command": "pnpm.cmd",
+			"args": [
+				"--dir",
+				"E:\\Atlant-Global-India-Website\\Atlant-Global-India-Website",
+				"--filter",
+				"@workspace/atlant-global-india",
+				"run",
+				"dev"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}

@@ -1,0 +1,2 @@
+ALTER TABLE admin_access_tokens
+  ADD COLUMN IF NOT EXISTS failed_attempts INTEGER NOT NULL DEFAULT 0;

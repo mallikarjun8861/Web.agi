@@ -1,0 +1,434 @@
+.admin-page-transition {
+  --admin-motion-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --admin-motion-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --admin-motion-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --admin-motion-duration-fast: 150ms;
+  --admin-motion-duration-base: 250ms;
+  --admin-motion-duration-slow: 400ms;
+  --admin-motion-duration-page: 450ms;
+  --admin-motion-stagger-step: 40ms;
+  --admin-motion-spring-stiffness: 300;
+  --admin-motion-spring-damping: 30;
+  --admin-motion-spring-mass: 1;
+  animation: agi-admin-page-enter var(--admin-motion-duration-page)
+    var(--admin-motion-ease-smooth) both;
+}
+
+@keyframes agi-admin-page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.admin-page-transition :is(.super-admin-login-loading, .user-type-loading) {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(135, 3, 18, 0.08), transparent 34%),
+    linear-gradient(
+      135deg,
+      var(--color-page-bg, #f8f9fb),
+      var(--color-surface-subtle, #f1f4f8)
+    );
+  color: var(--color-text-secondary, #5a687c);
+  font-family: var(--app-font-sans, var(--font-body, inherit));
+}
+
+.admin-page-transition
+  :is(.super-admin-login-loading, .user-type-loading)
+  > p[role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--app-radius-pill, 9999px);
+  padding: 12px 16px;
+  background: var(--color-surface, #fff);
+  box-shadow: var(--app-shadow-sm, 0 2px 8px rgba(11, 15, 23, 0.05));
+  font-size: 13px;
+}
+
+.admin-page-transition
+  :is(.super-admin-login-loading, .user-type-loading)
+  > p[role="status"]::before {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  border: 2px solid rgba(135, 3, 18, 0.16);
+  border-top-color: var(--brand-crimson, #870312);
+  border-radius: 50%;
+  animation: agi-admin-loading-spin 750ms linear infinite;
+  content: "";
+}
+
+@keyframes agi-admin-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.admin-page-transition .admin-portal .admin-sidebar {
+  transition:
+    width var(--sidebar-motion-duration, 300ms)
+      var(--sidebar-motion-easing, var(--admin-motion-ease-smooth)),
+    transform var(--sidebar-motion-duration, 300ms)
+      var(--sidebar-motion-easing, var(--admin-motion-ease-smooth)),
+    box-shadow var(--sidebar-motion-duration, 300ms)
+      var(--sidebar-motion-easing, var(--admin-motion-ease-smooth));
+}
+
+.admin-page-transition .admin-portal .admin-mobile-scrim {
+  animation: agi-admin-scrim-enter var(--admin-motion-duration-fast) ease-out
+    both;
+}
+
+@keyframes agi-admin-scrim-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.admin-page-transition .admin-portal .admin-nav-link,
+.admin-page-transition .admin-portal .admin-primary-button,
+.admin-page-transition .admin-portal .admin-secondary-button,
+.admin-page-transition .admin-portal .admin-danger-button,
+.admin-page-transition .admin-portal .admin-icon-button,
+.admin-page-transition .admin-portal .admin-profile-trigger,
+.admin-page-transition .admin-portal .admin-type-back-link,
+.admin-page-transition .admin-portal .btn,
+.admin-page-transition .admin-portal .careers-admin-delete,
+.admin-page-transition .admin-portal .careers-admin-download {
+  transition-duration: var(--admin-motion-duration-fast);
+  transition-timing-function: var(--admin-motion-ease-smooth);
+}
+
+.admin-page-transition .admin-portal .admin-nav-link svg {
+  transition: transform var(--admin-motion-duration-fast)
+    var(--admin-motion-ease-smooth);
+}
+
+.admin-page-transition .admin-portal .admin-nav-link {
+  position: relative;
+}
+
+.admin-page-transition .admin-portal .admin-nav-link::before {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 3px;
+  border-radius: var(--app-radius-pill, 9999px);
+  background: var(--brand-crimson);
+  content: "";
+  opacity: 0;
+  transform: scaleY(0.5);
+  transition:
+    opacity var(--admin-motion-duration-fast) var(--admin-motion-ease-smooth),
+    transform var(--admin-motion-duration-base) var(--admin-motion-ease-smooth);
+  pointer-events: none;
+}
+
+.admin-page-transition .admin-portal .admin-nav-link.is-active::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.admin-page-transition .admin-portal .admin-stat-card,
+.admin-page-transition .admin-portal .admin-system-health-card,
+.admin-page-transition .admin-portal .careers-admin-job,
+.admin-page-transition .admin-portal .careers-admin-application {
+  transition:
+    transform var(--admin-motion-duration-base) var(--admin-motion-ease-smooth),
+    box-shadow var(--admin-motion-duration-base) var(--admin-motion-ease-smooth),
+    border-color var(--admin-motion-duration-base)
+      var(--admin-motion-ease-smooth);
+}
+
+.admin-page-transition .admin-portal .admin-stat-number {
+  animation-duration: 700ms;
+  animation-timing-function: var(--admin-motion-ease-smooth);
+}
+
+.admin-page-transition .admin-portal .admin-content > .admin-view-transition {
+  animation-duration: var(--admin-motion-duration-base);
+  animation-timing-function: var(--admin-motion-ease-smooth);
+}
+
+.admin-page-transition .admin-portal .admin-table tbody tr:nth-child(-n + 12) {
+  animation: agi-admin-row-enter var(--admin-motion-duration-base)
+    var(--admin-motion-ease-smooth) both;
+}
+
+.admin-page-transition .admin-portal .admin-table tbody tr:nth-child(2) {
+  animation-delay: 40ms;
+}
+.admin-page-transition .admin-portal .admin-table tbody tr:nth-child(3) {
+  animation-delay: 80ms;
+}
+.admin-page-transition .admin-portal .admin-table tbody tr:nth-child(4) {
+  animation-delay: 120ms;
+}
+.admin-page-transition .admin-portal .admin-table tbody tr:nth-child(5) {
+  animation-delay: 160ms;
+}
+.admin-page-transition .admin-portal .admin-table tbody tr:nth-child(6) {
+  animation-delay: 200ms;
+}
+.admin-page-transition .admin-portal .admin-table tbody tr:nth-child(7) {
+  animation-delay: 240ms;
+}
+.admin-page-transition .admin-portal .admin-table tbody tr:nth-child(8) {
+  animation-delay: 280ms;
+}
+.admin-page-transition .admin-portal .admin-table tbody tr:nth-child(9) {
+  animation-delay: 320ms;
+}
+.admin-page-transition .admin-portal .admin-table tbody tr:nth-child(10) {
+  animation-delay: 360ms;
+}
+.admin-page-transition .admin-portal .admin-table tbody tr:nth-child(11) {
+  animation-delay: 400ms;
+}
+.admin-page-transition .admin-portal .admin-table tbody tr:nth-child(12) {
+  animation-delay: 440ms;
+}
+
+@keyframes agi-admin-row-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.admin-page-transition .admin-portal .admin-profile-dropdown {
+  animation-duration: var(--admin-motion-duration-fast);
+  animation-timing-function: var(--admin-motion-ease-smooth);
+}
+
+.admin-page-transition .admin-portal .admin-dialog-scrim {
+  animation-duration: var(--admin-motion-duration-fast);
+}
+
+.admin-page-transition .admin-portal .admin-lead-dialog {
+  animation-duration: var(--admin-motion-duration-base);
+  animation-timing-function: var(--admin-motion-ease-spring);
+}
+
+.admin-page-transition .admin-portal .admin-toast-stack > * {
+  animation-duration: var(--admin-motion-duration-base);
+  animation-timing-function: var(--admin-motion-ease-spring);
+  transition-duration: var(--admin-motion-duration-base);
+  transition-timing-function: var(--admin-motion-ease-smooth);
+  will-change: auto;
+}
+
+.admin-page-transition
+  .admin-portal
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+.admin-page-transition
+  .admin-portal-login-card
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  transition:
+    border-color var(--admin-motion-duration-fast)
+      var(--admin-motion-ease-smooth),
+    box-shadow var(--admin-motion-duration-fast) var(--admin-motion-ease-smooth);
+}
+
+.admin-page-transition
+  .admin-portal
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea
+  ):focus-visible,
+.admin-page-transition
+  .admin-portal-login-card
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea
+  ):focus-visible {
+  box-shadow: 0 0 0 3px rgba(135, 3, 18, 0.1);
+}
+
+.admin-page-transition
+  .admin-portal
+  :is(input[type="checkbox"], input[type="radio"]) {
+  transition: transform var(--admin-motion-duration-fast)
+    var(--admin-motion-ease-spring);
+}
+
+.admin-page-transition
+  .admin-portal
+  :is(input[type="checkbox"], input[type="radio"]):checked {
+  transform: scale(1.05);
+}
+
+.admin-page-transition .admin-portal details > summary svg {
+  transition: transform var(--admin-motion-duration-fast)
+    var(--admin-motion-ease-smooth);
+}
+
+.admin-page-transition .admin-portal details[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+.admin-page-transition .admin-portal-login-card button,
+.admin-page-transition .super-admin-login-card button {
+  transition:
+    transform var(--admin-motion-duration-fast) var(--admin-motion-ease-spring),
+    box-shadow var(--admin-motion-duration-fast) var(--admin-motion-ease-smooth);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-page-transition
+    .admin-portal
+    :is(
+      .admin-stat-card,
+      .admin-system-health-card,
+      .careers-admin-job,
+      .careers-admin-application
+    ):hover {
+    transform: translateY(-4px);
+    border-color: rgba(135, 3, 18, 0.2);
+    box-shadow: var(--app-shadow-md, 0 12px 32px rgba(11, 15, 23, 0.08));
+  }
+
+  .admin-page-transition
+    .admin-portal:not(.is-sidebar-collapsed)
+    .admin-nav-link:hover svg {
+    transform: translateX(2px);
+  }
+
+  .admin-page-transition
+    .admin-portal
+    :is(
+      button:not(.admin-nav-link):not(.admin-password-toggle):not(.super-admin-password-toggle):not(.admin-sidebar-toggle),
+      .btn,
+      .admin-type-back-link
+    ):hover:not(:disabled),
+  .admin-page-transition
+    .admin-portal-login-card
+    button:not(.admin-password-toggle):not(.super-admin-password-toggle):hover:not(:disabled),
+  .admin-page-transition
+    .super-admin-login-card
+    button:not(.admin-password-toggle):not(.super-admin-password-toggle):hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+.admin-page-transition
+  .admin-portal
+  :is(
+    .admin-primary-button,
+    .admin-secondary-button,
+    .admin-danger-button,
+    .admin-icon-button,
+    .admin-profile-trigger,
+    .admin-mobile-menu,
+    .admin-mobile-close,
+    .admin-nav-link,
+    .admin-office-page-number,
+    .careers-admin-delete,
+    .careers-admin-download,
+    .btn
+  ):active:not(:disabled),
+.admin-page-transition
+  .admin-portal-login-card
+  button:not(.admin-password-toggle):not(.super-admin-password-toggle):active:not(:disabled),
+.admin-page-transition
+  .super-admin-login-card
+  button:not(.admin-password-toggle):not(.super-admin-password-toggle):active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--admin-motion-duration-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page-transition {
+    animation: agi-admin-page-fade 140ms ease-out both !important;
+    animation-duration: 140ms !important;
+  }
+
+  .admin-page-transition .admin-portal .admin-mobile-scrim,
+  .admin-page-transition .admin-portal .admin-table tbody tr,
+  .admin-page-transition .admin-portal .admin-stat-number,
+  .admin-page-transition
+    :is(.super-admin-login-loading, .user-type-loading)
+    > p[role="status"]::before {
+    animation: none !important;
+  }
+
+  .admin-page-transition .admin-portal .admin-sidebar,
+  .admin-page-transition .admin-portal .admin-nav-link,
+  .admin-page-transition .admin-portal .admin-primary-button,
+  .admin-page-transition .admin-portal .admin-secondary-button,
+  .admin-page-transition .admin-portal .admin-danger-button,
+  .admin-page-transition .admin-portal .admin-icon-button,
+  .admin-page-transition .admin-portal .admin-profile-trigger,
+  .admin-page-transition .admin-portal .admin-stat-card,
+  .admin-page-transition .admin-portal .admin-system-health-card,
+  .admin-page-transition .admin-portal .careers-admin-job,
+  .admin-page-transition .admin-portal .careers-admin-application,
+  .admin-page-transition .admin-portal .admin-table tbody tr,
+  .admin-page-transition .admin-portal .admin-lead-dialog,
+  .admin-page-transition .admin-portal .admin-toast-stack > *,
+  .admin-page-transition .admin-portal-login-card button,
+  .admin-page-transition .super-admin-login-card button {
+    transition: none !important;
+  }
+
+  .admin-page-transition .admin-portal-login-card,
+  .admin-page-transition .super-admin-login-card {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .admin-page-transition
+    .admin-portal
+    :is(
+      .admin-stat-card,
+      .admin-system-health-card,
+      .careers-admin-job,
+      .careers-admin-application
+    ):hover,
+  .admin-page-transition .admin-portal .admin-nav-link:hover,
+  .admin-page-transition .admin-portal .admin-nav-link.is-active::before,
+  .admin-page-transition .admin-portal :is(button, .btn):active,
+  .admin-page-transition .admin-portal .admin-nav-link:hover svg,
+  .admin-page-transition .admin-portal details[open] > summary svg,
+  .admin-page-transition
+    .admin-portal
+    :is(input[type="checkbox"], input[type="radio"]):checked,
+  .admin-page-transition .admin-portal-login-card button:active,
+  .admin-page-transition .super-admin-login-card button:active {
+    transform: none !important;
+  }
+}
+
+@keyframes agi-admin-page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

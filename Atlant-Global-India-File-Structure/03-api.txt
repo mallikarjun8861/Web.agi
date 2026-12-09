@@ -1,0 +1,32 @@
+ATLANT GLOBAL INDIA - API AND BACKEND
+Scope path: E:\Atlant-Global-India-Website\Atlant-Global-India-Website\apps\api
+
+api\
+.replit-artifact\
+  artifact.toml
+artifacts\
+  admin-portal.json
+  careers-store.json
+build.mjs
+package.json
+src\
+  app.ts
+  index.ts
+  lib\
+    admin-auth.ts
+    admin-rbac.ts
+    admin-store.ts
+    lead-scoring.ts
+    logger.ts
+    request-routing.ts
+    website-system.ts
+  middlewares\
+    .gitkeep
+  routes\
+    admin.ts
+    careers.ts
+    health.ts
+    index.ts
+    submissions.ts
+    website.ts
+tsconfig.json

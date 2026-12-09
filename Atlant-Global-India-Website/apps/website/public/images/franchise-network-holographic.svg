@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 900" fill="none">
+  <defs>
+    <linearGradient id="background" x1="30" y1="30" x2="650" y2="880" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B0F17"/>
+      <stop offset=".52" stop-color="#241117"/>
+      <stop offset="1" stop-color="#080B10"/>
+    </linearGradient>
+    <radialGradient id="centerGlow" cx="0" cy="0" r="1" gradientTransform="matrix(0 440 -360 0 340 430)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#870312" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#870312" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="neon" x1="180" y1="240" x2="520" y2="680" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD6DC"/>
+      <stop offset=".52" stop-color="#D94556"/>
+      <stop offset="1" stop-color="#870312"/>
+    </linearGradient>
+    <linearGradient id="boxTop" x1="300" y1="350" x2="390" y2="410" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF1F3" stop-opacity=".94"/>
+      <stop offset="1" stop-color="#C82338" stop-opacity=".72"/>
+    </linearGradient>
+    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" stroke="#F2A5AE" stroke-opacity=".08"/>
+    </pattern>
+  </defs>
+
+  <rect width="680" height="900" rx="28" fill="url(#background)"/>
+  <rect width="680" height="900" rx="28" fill="url(#centerGlow)"/>
+  <rect width="680" height="900" rx="28" fill="url(#grid)"/>
+  <path d="M34 166H646" stroke="#F2A5AE" stroke-opacity=".18"/>
+  <text x="54" y="78" fill="#F2A5AE" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="3">ATLANT GLOBAL INDIA</text>
+  <text x="54" y="119" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="26" font-weight="700">Franchise network</text>
+  <text x="54" y="145" fill="#D1C2C5" font-family="Arial, sans-serif" font-size="13" letter-spacing=".7">CONNECTED COURIER &amp; LOGISTICS HUBS</text>
+
+  <g stroke="url(#neon)" stroke-width="2">
+    <path d="M340 462C275 408 235 348 164 306"/>
+    <path d="M340 462C388 398 437 333 520 293"/>
+    <path d="M340 462C260 480 210 508 132 548"/>
+    <path d="M340 462C423 470 482 510 554 548"/>
+    <path d="M340 462C300 536 274 601 236 670"/>
+    <path d="M340 462C386 540 421 605 466 676"/>
+    <path d="M164 306C273 253 410 249 520 293" stroke-opacity=".32" stroke-dasharray="4 10"/>
+    <path d="M132 548C232 626 425 636 554 548" stroke-opacity=".32" stroke-dasharray="4 10"/>
+  </g>
+  <g fill="#F15B6C" filter="url(#softGlow)">
+    <circle cx="164" cy="306" r="5"/>
+    <circle cx="520" cy="293" r="5"/>
+    <circle cx="132" cy="548" r="5"/>
+    <circle cx="554" cy="548" r="5"/>
+    <circle cx="236" cy="670" r="5"/>
+    <circle cx="466" cy="676" r="5"/>
+  </g>
+  <g fill="#291017" stroke="#F27684" stroke-width="2">
+    <circle cx="164" cy="306" r="17"/>
+    <circle cx="520" cy="293" r="17"/>
+    <circle cx="132" cy="548" r="17"/>
+    <circle cx="554" cy="548" r="17"/>
+    <circle cx="236" cy="670" r="17"/>
+    <circle cx="466" cy="676" r="17"/>
+  </g>
+  <g fill="#FFE1E5">
+    <circle cx="164" cy="306" r="4"/>
+    <circle cx="520" cy="293" r="4"/>
+    <circle cx="132" cy="548" r="4"/>
+    <circle cx="554" cy="548" r="4"/>
+    <circle cx="236" cy="670" r="4"/>
+    <circle cx="466" cy="676" r="4"/>
+  </g>
+
+  <ellipse cx="340" cy="510" rx="156" ry="48" stroke="#F27684" stroke-opacity=".25"/>
+  <ellipse cx="340" cy="510" rx="112" ry="33" stroke="#F27684" stroke-opacity=".48"/>
+  <ellipse cx="340" cy="510" rx="75" ry="20" fill="#870312" fill-opacity=".12" stroke="#FFC3CB" stroke-opacity=".72"/>
+  <path d="M340 330V304M340 649V612M198 462H174M506 462H482" stroke="#E8A1AA" stroke-opacity=".55" stroke-dasharray="3 8"/>
+
+  <g filter="url(#softGlow)">
+    <path d="m340 372 75 43v87l-75 43-75-43v-87l75-43Z" fill="#35111B" fill-opacity=".72" stroke="url(#neon)" stroke-width="2.5"/>
+    <path d="m340 372 75 43-75 44-75-44 75-43Z" fill="url(#boxTop)" fill-opacity=".86" stroke="#FFF1F3" stroke-width="2"/>
+    <path d="m265 415 75 44v86l-75-43v-87Z" fill="#A3182A" fill-opacity=".7" stroke="#F08B96" stroke-width="2"/>
+    <path d="m340 459 75-44v87l-75 43v-86Z" fill="#750311" fill-opacity=".76" stroke="#F08B96" stroke-width="2"/>
+    <path d="M340 459v86M315 401l75 44M340 372v87" stroke="#FFE7EA" stroke-opacity=".78" stroke-width="2"/>
+    <path d="M322 484h36v34h-36z" fill="#1D0B10" fill-opacity=".62" stroke="#FFD6DC" stroke-width="1.5"/>
+    <path d="M331 493h18v16h-18z" stroke="#FFD6DC" stroke-width="1.5"/>
+  </g>
+
+  <g fill="#E7DADD" font-family="Arial, sans-serif" font-size="13" letter-spacing=".8" text-anchor="middle">
+    <text x="164" y="275">LOCAL HUB</text>
+    <text x="520" y="262">PARTNER HUB</text>
+    <text x="132" y="590">SERVICE POINT</text>
+    <text x="554" y="590">DELIVERY ROUTE</text>
+  </g>
+</svg>
